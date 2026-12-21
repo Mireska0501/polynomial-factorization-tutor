@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polynomial Factorization Tutor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input { width: 100%; padding: 0.5rem; font-size: 1rem; margin-top: 0.25rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <h1>Polynomial Factorization Tutor</h1>
+  <p>Factor a polynomial, or check a factorization attempt and get a Socratic hint — not just the answer.</p>
+
+  <label for="problem">Polynomial</label>
+  <input id="problem" value="x^2 - 5x + 6">
+
+  <label for="attempt">Your factorization attempt (optional)</label>
+  <input id="attempt" value="(x+2)(x+3)">
+
+  <div>
+    <button id="factorBtn">Factor</button>
+    <button id="diagnoseBtn">Diagnose my attempt</button>
+  </div>
+
+  <pre id="output">Result will appear here.</pre>
+
+  <script>
+    const out = document.getElementById('output');
+    async function call(path, body) {
+      out.textContent = 'Working…';
+      try {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        out.textContent = res.ok ? JSON.stringify(data, null, 2) : 'Error: ' + (data.detail || res.status);
+      } catch (e) {
+        out.textContent = 'Error: ' + e.message;
+      }
+    }
+    document.getElementById('factorBtn').onclick = () =>
+      call('/factor', { expression: document.getElementById('problem').value });
+    document.getElementById('diagnoseBtn').onclick = () =>
+      call('/diagnose', {
+        problem: document.getElementById('problem').value,
+        attempt: document.getElementById('attempt').value,
+      });
+  </script>
+</body>
+</html>
