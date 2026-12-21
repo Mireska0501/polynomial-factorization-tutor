@@ -3,55 +3,183 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Polynomial Factorization Tutor</title>
+  <title>FactorQuest — Polynomial Factorization Tutor</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-    label { display: block; margin-top: 1rem; font-weight: 600; }
-    input { width: 100%; padding: 0.5rem; font-size: 1rem; margin-top: 0.25rem; box-sizing: border-box; }
-    button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-    pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; word-break: break-word; }
+    :root { --bg: #0f172a; --card: #ffffff; --ink: #1e293b; --muted: #64748b;
+      --green: #16a34a; --red: #dc2626; --amber: #d97706; --violet: #7c3aed; --blue: #2563eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: var(--ink);
+      background: linear-gradient(160deg, #312e81, #1e1b4b 55%, #0f172a); min-height: 100vh; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    header { text-align: center; color: #fff; }
+    header h1 { margin: 0.2rem 0; font-size: 2rem; letter-spacing: 0.5px; }
+    header p { color: #c7d2fe; margin: 0.2rem 0 1rem; }
+    .hud { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin: 0.5rem 0 1rem; }
+    .pill { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px; padding: 0.35rem 0.9rem; font-weight: 700; font-size: 0.95rem; }
+    .pill .heart { color: #f87171; } .pill .star { color: #fbbf24; } .pill .coin { color: #fde68a; }
+    .bar { height: 10px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; margin: 0 auto 1rem; max-width: 420px; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); width: 0%; transition: width 0.4s; }
+    .card { background: var(--card); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+    label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
+    input { width: 100%; padding: 0.7rem; font-size: 1.05rem; border: 2px solid #cbd5e1;
+      border-radius: 10px; margin-bottom: 0.9rem; font-family: ui-monospace, monospace; }
+    input:focus { outline: none; border-color: var(--violet); }
+    .row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    button { padding: 0.7rem 1.3rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 10px; color: #fff; background: var(--violet); }
+    button.secondary { background: var(--blue); }
+    button.ghost { background: #e2e8f0; color: var(--ink); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .samples { margin-top: 0.9rem; font-size: 0.9rem; color: var(--muted); }
+    .samples button { padding: 0.3rem 0.7rem; font-size: 0.85rem; margin: 0.15rem; }
+    .result { display: none; }
+    .result.show { display: block; animation: pop 0.25s ease; }
+    @keyframes pop { from { transform: scale(0.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .big { font-size: 1.5rem; font-weight: 800; font-family: ui-monospace, monospace; text-align: center; margin: 0.5rem 0; }
+    .chip { display: inline-block; padding: 0.25rem 0.8rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+    .chip.bad { background: #fee2e2; color: var(--red); }
+    .chip.good { background: #dcfce7; color: var(--green); }
+    .chip.info { background: #dbeafe; color: var(--blue); }
+    .hint-box { background: #fef9c3; border-left: 4px solid var(--amber); padding: 0.8rem 1rem;
+      border-radius: 8px; margin-top: 0.8rem; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .center { text-align: center; }
+    .rules ul { margin: 0.5rem 0 0; padding-left: 1.2rem; line-height: 1.7; }
+    .rules b { color: var(--violet); }
+    .celebrate { font-size: 2rem; text-align: center; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <h1>Polynomial Factorization Tutor</h1>
-  <p>Factor a polynomial, or check a factorization attempt and get a Socratic hint — not just the answer.</p>
+  <div class="wrap">
+    <header>
+      <h1>FactorQuest</h1>
+      <p>Polynomial Factorization Tutor — factor it, get diagnosed, level up.</p>
+    </header>
 
-  <label for="problem">Polynomial</label>
-  <input id="problem" value="x^2 - 5x + 6">
+    <div class="hud">
+      <span class="pill"><span class="heart" id="hearts">♥ ♥ ♥</span></span>
+      <span class="pill"><span class="star">★</span> <span id="stars">0</span></span>
+      <span class="pill"><span class="coin">●</span> <span id="coins">0</span> coins</span>
+      <span class="pill">Streak <span id="streak">0</span></span>
+      <span class="pill">Level <span id="level">1</span></span>
+    </div>
+    <div class="bar"><div id="xpbar"></div></div>
 
-  <label for="attempt">Your factorization attempt (optional)</label>
-  <input id="attempt" value="(x+2)(x+3)">
+    <div class="card rules">
+      <b>How to play</b>
+      <ul>
+        <li>Correct answer: <b>+10 coins</b></li>
+        <li>5 correct in a row: <b>+1 star ★ and +25 coins</b></li>
+        <li>Wrong answer: <b>−1 heart ♥</b> (streak resets)</li>
+        <li>Every 5 correct answers: <b>level up</b></li>
+        <li>0 hearts: <b>game over</b> — press “New game” to play again</li>
+      </ul>
+    </div>
 
-  <div>
-    <button id="factorBtn">Factor</button>
-    <button id="diagnoseBtn">Diagnose my attempt</button>
+    <div class="card">
+      <label for="problem">Polynomial</label>
+      <input id="problem" value="x^2 - 5x + 6" autocomplete="off">
+
+      <label for="attempt">Your factorization attempt (optional)</label>
+      <input id="attempt" value="(x+2)(x+3)" autocomplete="off">
+
+      <div class="row">
+        <button id="factorBtn">Factor it</button>
+        <button id="diagnoseBtn" class="secondary">Diagnose my attempt</button>
+        <button id="resetBtn" class="ghost">New game</button>
+      </div>
+
+      <div class="samples">Try one:
+        <button data-p="x^2 - 5x + 6" data-a="(x+2)(x+3)">sign error</button>
+        <button data-p="2x^2 + 6x" data-a="x(x+3)">GCF missed</button>
+        <button data-p="x^2 - 9" data-a="(x-3)^2">diff. of squares</button>
+        <button data-p="x^4 - 16" data-a="(x^2-4)(x^2+4)">incomplete</button>
+        <button data-p="x^2 + 5x + 6" data-a="(x+1)(x+6)">wrong pair</button>
+      </div>
+    </div>
+
+    <div class="card result" id="result"></div>
   </div>
 
-  <pre id="output">Result will appear here.</pre>
-
   <script>
-    const out = document.getElementById('output');
+    const state = { hearts: 3, coins: 0, streak: 0, correct: 0, stars: 0 };
+    const $ = (id) => document.getElementById(id);
+    const resultEl = $('result');
+
+    function renderHud() {
+      $('hearts').textContent = '♥ '.repeat(state.hearts).trim() || '—';
+      $('stars').textContent = state.stars;
+      $('coins').textContent = state.coins;
+      $('streak').textContent = state.streak;
+      $('level').textContent = Math.floor(state.correct / 5) + 1;
+      $('xpbar').style.width = ((state.correct % 5) / 5 * 100) + '%';
+    }
+    function show(html) { resultEl.innerHTML = html; resultEl.classList.add('show'); }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
     async function call(path, body) {
-      out.textContent = 'Working…';
+      show('<p class="center muted">Working…</p>');
       try {
-        const res = await fetch(path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
+        const res = await fetch(path, { method: 'POST',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json();
-        out.textContent = res.ok ? JSON.stringify(data, null, 2) : 'Error: ' + (data.detail || res.status);
+        if (!res.ok) { show('<span class="chip bad">Error</span><p>' + esc(data.detail || res.status) + '</p>'); return null; }
+        return data;
       } catch (e) {
-        out.textContent = 'Error: ' + e.message;
+        show('<span class="chip bad">Error</span><p>' + esc(e.message) + '</p>');
+        return null;
       }
     }
-    document.getElementById('factorBtn').onclick = () =>
-      call('/factor', { expression: document.getElementById('problem').value });
-    document.getElementById('diagnoseBtn').onclick = () =>
-      call('/diagnose', {
-        problem: document.getElementById('problem').value,
-        attempt: document.getElementById('attempt').value,
-      });
+
+    $('factorBtn').onclick = async () => {
+      const data = await call('/factor', { expression: $('problem').value });
+      if (!data) return;
+      show('<span class="chip info">Factored</span>' +
+        '<div class="big">' + esc(data.factored) + '</div>' +
+        '<p class="center muted">Factors: ' + esc((data.factors || []).join(', ')) +
+        ' &nbsp;·&nbsp; Degree: ' + esc(data.degree) + '</p>');
+    };
+
+    $('diagnoseBtn').onclick = async () => {
+      const data = await call('/diagnose', { problem: $('problem').value, attempt: $('attempt').value });
+      if (!data) return;
+      if (data.is_correct) {
+        state.correct++; state.streak++; state.coins += 10;
+        if (state.streak > 0 && state.streak % 5 === 0) { state.stars++; state.coins += 25; }
+        renderHud();
+        show('<div class="celebrate">★ Correct! ★</div>' +
+          '<p class="center">+10 coins' + (state.streak % 5 === 0 ? ' — 5-streak bonus: +25 coins and 1 star!' : '') + '</p>' +
+          '<div class="big">' + esc(data.correct_factorization) + '</div>');
+        return;
+      }
+      state.hearts = Math.max(0, state.hearts - 1); state.streak = 0; renderHud();
+      const over = state.hearts === 0;
+      show('<span class="chip bad">Not quite — ' + esc(data.misconception_label) + '</span>' +
+        '<p>' + esc(data.explanation) + '</p>' +
+        '<p class="muted">Your attempt expands to: <code>' + esc(data.student_expanded) +
+        '</code><br>Original expands to: <code>' + esc(data.problem_expanded) + '</code></p>' +
+        '<button id="hintBtn" class="ghost">Show a hint</button> ' +
+        '<button id="answerBtn" class="ghost">Show the answer</button>' +
+        '<div id="hintBox" class="hint-box hidden"><b>Socratic hint:</b> ' + esc(data.hint) + '</div>' +
+        '<div id="answerBox" class="hidden"><div class="big">' + esc(data.correct_factorization) + '</div></div>' +
+        (over ? '<p class="center"><b>Out of hearts!</b> Press “New game” to play again.</p>' : ''));
+      $('hintBtn').onclick = () => $('hintBox').classList.remove('hidden');
+      $('answerBtn').onclick = () => $('answerBox').classList.remove('hidden');
+    };
+
+    $('resetBtn').onclick = () => {
+      Object.assign(state, { hearts: 3, coins: 0, streak: 0, correct: 0, stars: 0 });
+      renderHud(); resultEl.classList.remove('show');
+    };
+
+    document.querySelectorAll('.samples button').forEach((b) => {
+      b.onclick = () => { $('problem').value = b.dataset.p; $('attempt').value = b.dataset.a; $('diagnoseBtn').click(); };
+    });
+
+    renderHud();
   </script>
 </body>
 </html>
